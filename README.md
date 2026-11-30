@@ -70,6 +70,6 @@ Outside of code, I like Formula 1, cars and simulators.
 
 - LinkedIn: https://www.linkedin.com/in/gustavothemyus/
 - Email: gustavothemyusflima@gmail.com
-- Portfolio: https://portfolio-eight-mauve-64.vercel.app/
+- Portfolio: https://gustavothemyus.vercel.app/
 
 Computer Science student at UNIPÊ (expected 2027).

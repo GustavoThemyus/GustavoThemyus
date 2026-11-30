@@ -55,6 +55,17 @@ Outside of code, I like Formula 1, cars and simulators.
 
 ---
 
+### Status
+
+![Garage64 commits](https://img.shields.io/github/commit-activity/t/GustavoThemyus/garage64-mobile?style=for-the-badge&label=garage64%20commits&color=1c1d22)
+![E-Commerce commits](https://img.shields.io/github/commit-activity/t/GustavoThemyus/e-commerce?style=for-the-badge&label=e-commerce%20commits&color=1c1d22)
+![Apostolado commits](https://img.shields.io/github/commit-activity/t/GustavoThemyus/apostolado-nsn?style=for-the-badge&label=apostolado%20commits&color=1c1d22)
+![Followers](https://img.shields.io/github/followers/GustavoThemyus?style=for-the-badge&color=1c1d22)
+
+4 projects live · 482 automated checks in Garage64 · 136 back-end tests with 100% coverage in the E-Commerce
+
+---
+
 ### Contact
 
 - LinkedIn: https://www.linkedin.com/in/gustavothemyus/

@@ -41,3 +41,4 @@ Outside of technology, I really enjoy Formula 1, I am passionate about cars and 
 
 - LinkedIn: https://www.linkedin.com/in/gustavothemyus/
 - Email: gustavothemyusflima@gmail.com
+- Portfolio: https://portfolio-eight-mauve-64.vercel.app/

@@ -16,7 +16,7 @@ Outside of code, I like Formula 1, cars and simulators.
 - **[Garage64](https://github.com/GustavoThemyus/garage64-mobile)**: car catalog and build configurator in React Native, Expo and TypeScript, with accounts and saved builds on Supabase, an AI assistant (Gemini) in a serverless function, and 482 automated checks running on GitHub Actions. [Live](https://garage64-mobile.vercel.app/)
 - **[E-Commerce Full Stack](https://github.com/GustavoThemyus/e-commerce)**: online store with Next.js, Express and PostgreSQL, JWT with permission-based access, item-item recommendations and 136 back-end tests with 100% coverage. [Live](https://e-commerce-self-eight-74.vercel.app/)
 - **[Apostolado NSN](https://github.com/GustavoThemyus/apostolado-nsn)**: production site on its own domain, running on a Cloudflare Worker, with a liturgical calendar engine computed in code and an admin panel where each edit becomes a Git commit. [Live](https://ansn.com.br/)
-- **[Portfolio](https://github.com/GustavoThemyus/portfolio)**: single-page portfolio in React, Vite and Tailwind. [Live](https://portfolio-eight-mauve-64.vercel.app/)
+- **[Portfolio](https://gustavothemyus.vercel.app/)**: single-page portfolio in React, Vite and Tailwind. [Live](https://gustavothemyus.vercel.app/)
 
 ---
 

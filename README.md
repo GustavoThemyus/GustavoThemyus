@@ -7,7 +7,7 @@ I build complete applications, from the database and the API to the interface an
 Outside of code, I like Formula 1, cars and simulators.
 
 - Portfolio: https://gustavothemyus.vercel.app/
-- Resume (PDF): https://portfolio-eight-mauve-64.vercel.app/CV-GustavoThemyus.pdf
+- Resume (PDF): https://gustavothemyus.vercel.app/CV-GustavoThemyus.pdf
 
 ---
 

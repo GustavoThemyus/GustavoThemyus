@@ -57,10 +57,10 @@ Outside of code, I like Formula 1, cars and simulators.
 
 ### Status
 
-![Garage64 commits](https://img.shields.io/github/commit-activity/t/GustavoThemyus/garage64-mobile?style=for-the-badge&label=garage64%20commits&color=1c1d22)
-![E-Commerce commits](https://img.shields.io/github/commit-activity/t/GustavoThemyus/e-commerce?style=for-the-badge&label=e-commerce%20commits&color=1c1d22)
-![Apostolado commits](https://img.shields.io/github/commit-activity/t/GustavoThemyus/apostolado-nsn?style=for-the-badge&label=apostolado%20commits&color=1c1d22)
-![Followers](https://img.shields.io/github/followers/GustavoThemyus?style=for-the-badge&color=1c1d22)
+[![Garage64](https://img.shields.io/badge/Garage64-source_code-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus/garage64-mobile)
+[![E-Commerce](https://img.shields.io/badge/E--Commerce-source_code-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus/e-commerce)
+[![Apostolado NSN](https://img.shields.io/badge/Apostolado_NSN-source_code-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus/apostolado-nsn)
+[![GitHub](https://img.shields.io/badge/GitHub-follow-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus)
 
 4 projects live · 482 automated checks in Garage64 · 136 back-end tests with 100% coverage in the E-Commerce
 

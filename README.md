@@ -57,10 +57,10 @@ Outside of code, I like Formula 1, cars and simulators.
 
 ### Status
 
-[![Garage64](https://img.shields.io/badge/Garage64-source_code-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus/garage64-mobile)
-[![E-Commerce](https://img.shields.io/badge/E--Commerce-source_code-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus/e-commerce)
-[![Apostolado NSN](https://img.shields.io/badge/Apostolado_NSN-source_code-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus/apostolado-nsn)
-[![GitHub](https://img.shields.io/badge/GitHub-follow-1c1d22?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GustavoThemyus)
+<p>
+  <img src="https://github-readme-stats.vercel.app/api?username=GustavoThemyus&show_icons=true&theme=dark&hide_border=true&bg_color=1c1d22" height="160" alt="GitHub stats and rank"/>
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=GustavoThemyus&layout=compact&theme=dark&hide_border=true&bg_color=1c1d22" height="160" alt="Most used languages"/>
+</p>
 
 4 projects live · 482 automated checks in Garage64 · 136 back-end tests with 100% coverage in the E-Commerce
 

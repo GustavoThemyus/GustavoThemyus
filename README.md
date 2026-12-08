@@ -58,8 +58,9 @@ Outside of code, I like Formula 1, cars and simulators.
 ### Status
 
 <p>
-  <img src="https://github-readme-stats.vercel.app/api?username=GustavoThemyus&show_icons=true&theme=dark&hide_border=true&bg_color=1c1d22" height="160" alt="GitHub stats and rank"/>
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=GustavoThemyus&layout=compact&theme=dark&hide_border=true&bg_color=1c1d22" height="160" alt="Most used languages"/>
+  <img src="https://raw.githubusercontent.com/GustavoThemyus/GustavoThemyus/main/profile-summary-card-output/github_dark/3-stats.svg" width="32%" alt="GitHub stats"/>
+  <img src="https://raw.githubusercontent.com/GustavoThemyus/GustavoThemyus/main/profile-summary-card-output/github_dark/1-repos-per-language.svg" width="32%" alt="Repositories per language"/>
+  <img src="https://raw.githubusercontent.com/GustavoThemyus/GustavoThemyus/main/profile-summary-card-output/github_dark/2-most-commit-language.svg" width="32%" alt="Most used languages by commits"/>
 </p>
 
 4 projects live · 482 automated checks in Garage64 · 136 back-end tests with 100% coverage in the E-Commerce

@@ -1,0 +1,25 @@
+name: Profile cards
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/profile-cards.yml"]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to an exact commit (branch "release" at the time of writing)
+      # so a later change by the action's owner cannot run in this repo.
+      - uses: vn7n24fzkq/github-profile-summary-cards@7022eb6bd48de38b092f54110a8ff8185f2ac4a1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          USERNAME: ${{ github.repository_owner }}
+          THEMES: "github_dark"

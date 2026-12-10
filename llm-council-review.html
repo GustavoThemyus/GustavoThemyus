@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "llm-council", "runs": [{"id": "runs-full-council-on-real-decision-with_skill", "prompt": "council this: t\u00f4 na d\u00favida entre largar meu emprego CLT de 6h pra focar 100% em estudar React/Next e tentar uma vaga de dev, ou manter o emprego e estudar s\u00f3 2h por noite. Tenho 19 anos, faculdade de Ci\u00eancia da Computa\u00e7\u00e3o, reserva de uns 2 meses de gastos e ajudo minha m\u00e3e em casa.", "eval_id": null, "outputs": [{"name": "council_output.md", "type": "text", "content": "# Conselho: largar o CLT para estudar React/Next 100% ou manter o emprego e estudar 2h por noite?\n\n> Aviso: neste ambiente n\u00e3o consegui criar sub-agentes. Rodei o conselho em uma \u00fanica passada, como o modo alternativo da skill prev\u00ea. Os cinco conselheiros, a revis\u00e3o an\u00f4nima e o presidente foram escritos pelo mesmo modelo, em sequ\u00eancia. A independ\u00eancia entre eles \u00e9 menor do que num conselho real com sub-agentes. Leia como cinco \u00e2ngulos de an\u00e1lise e n\u00e3o como cinco opini\u00f5es independentes.\n\n## 1. A pergunta enquadrada\n\n**Decis\u00e3o:** largar um emprego CLT de 6h por dia para estudar React/Next.js em tempo integral e tentar uma vaga de desenvolvedor, ou manter o emprego e estudar cerca de 2h por noite.\n\n**Contexto:**\n- 19 anos, cursando Ci\u00eancia da Computa\u00e7\u00e3o.\n- Emprego CLT de 6h por dia, com carteira assinada.\n- Reserva financeira de cerca de 2 meses de gastos.\n- Ajuda a m\u00e3e nas despesas de casa, ent\u00e3o a renda n\u00e3o \u00e9 s\u00f3 para ele.\n- Alvo: vaga de dev (front-end/full stack com React/Next).\n\n**O que est\u00e1 em jogo:** renda e estabilidade, a seguran\u00e7a financeira da fam\u00edlia, tempo de vida num momento formativo, e a velocidade de entrada na carreira de tecnologia. Largar o emprego \u00e9 dif\u00edcil de desfazer. Estudar \u00e0 noite \u00e9 revers\u00edvel, mas pode ser lento.\n\n---\n\n## 2. Veredito do presidente\n\n**Mantenha o emprego. N\u00e3o pe\u00e7a demiss\u00e3o agora.** Troque \"estudar 2h por noite\" por um plano com meta, prazo e produto final. S\u00f3 considere sair quando tiver um gatilho objetivo: reserva de 6 meses ou mais, ou uma oferta/processo seletivo avan\u00e7ado em andamento.\n\nPor qu\u00ea, em uma frase: com 2 meses de reserva e uma m\u00e3e que depende em parte da sua renda, largar o emprego transforma uma busca de emprego que costuma levar 4 a 9 meses para j\u00fanior numa corrida contra o saldo banc\u00e1rio. Isso empurra voc\u00ea a aceitar qualquer coisa ou a voltar para um emprego pior, tendo perdido meses.\n\n**O que fazer primeiro:** esta semana, escolha um projeto real (um app em Next.js com login, banco de dados e deploy p\u00fablico) e escreva a data de entrega, a 10 semanas daqui. Bloqueie 2h de noite e 4 a 6h no fim de semana. Esse projeto \u00e9 o seu crit\u00e9rio de decis\u00e3o: sem ele, \"estudar mais\" n\u00e3o tem fim.\n\n---\n\n## 3. Mapa de concord\u00e2ncia e diverg\u00eancia\n\n| Ponto | Contrarian | Primeiros Princ\u00edpios | Expansionista | Outsider | Executor |\n|---|---|---|---|---|---|\n| Largar o emprego agora \u00e9 arriscado demais | Sim | Sim | Em parte | Sim | Sim |\n| O gargalo \u00e9 portf\u00f3lio/prova de compet\u00eancia, n\u00e3o horas de estudo | Sim | Sim | Sim | Em parte | Sim |\n| 2h por noite com meta clara \u00e9 suficiente para come\u00e7ar | Em parte | Sim | Sim | Sim | Sim |\n| Est\u00e1gio/vaga j\u00fanior pode vir antes de terminar a faculdade | Em parte | Sim | Sim | Sim | Sim |\n| O custo de ajudar a m\u00e3e deve pesar na decis\u00e3o | Sim | Sim | Em parte | Sim | Sim |\n| Vale arriscar mais por ser jovem e ter pouco a perder | N\u00e3o | Em parte | Sim | N\u00e3o | N\u00e3o |\n\n**Converg\u00eancia forte:** os cinco concordam que o problema real n\u00e3o \u00e9 \"tempo para estudar\" e sim \"prova de que voc\u00ea sabe fazer\". Quatro de cinco rejeitam largar o emprego agora.\n\n**Diverg\u00eancia real:** o Expansionista acha que a juventude e a aus\u00eancia de dependentes diretos tornam o risco barato e que o tempo integral acelera muito. Os outros quatro discordam por causa da reserva curta e da m\u00e3e.\n\n---\n\n## 4. Os cinco conselheiros\n\n### O Contrarian\nVoc\u00ea est\u00e1 tratando \"largar o emprego\" como alavanca de velocidade, mas o que ele realmente faz \u00e9 criar um prazo de 60 dias. A maioria dos processos seletivos de j\u00fanior hoje leva meses: triagem, teste t\u00e9cnico, entrevista com RH, entrevista t\u00e9cnica, \u00e0s vezes outra rodada. Muitas vagas de j\u00fanior t\u00eam centenas de candidatos. Com 2 meses de reserva, voc\u00ea pode terminar de estudar bem antes de come\u00e7ar a ser entrevistado de verdade.\n\nOutro erro de racioc\u00ednio: estudar React/Next em tempo integral tem retorno decrescente. Depois de umas 8 a 10 semanas de estudo focado, mais curso n\u00e3o te deixa mais contrat\u00e1vel. O que falta \u00e9 projeto, entrevista e rede de contatos, e nada disso exige tempo integral.\n\nSem renda, voc\u00ea vira candidato desesperado, e isso aparece em negocia\u00e7\u00e3o e em decis\u00f5es. Voc\u00ea tamb\u00e9m fica sem dinheiro para ajudar sua m\u00e3e, o que d\u00e1 um peso emocional que prejudica o estudo. E h\u00e1 o risco de a faculdade ficar em segundo plano porque voc\u00ea est\u00e1 \"s\u00f3 estudando\".\n\nSinal de alerta: a frase \"vou focar 100%\" costuma esconder fuga de um emprego que incomoda. Se o problema \u00e9 o emprego, resolva o emprego. Se o problema \u00e9 aprender, resolva o m\u00e9todo. Largar n\u00e3o resolve nenhum dos dois automaticamente.\n\n### O Pensador de Primeiros Princ\u00edpios\nO que voc\u00ea quer, de fato? Entrar na \u00e1rea de desenvolvimento o mais r\u00e1pido poss\u00edvel, com seguran\u00e7a suficiente para n\u00e3o quebrar sua vida nem a da sua fam\u00edlia. \"Largar o emprego\" e \"estudar 2h por noite\" s\u00e3o duas t\u00e1ticas, n\u00e3o o objetivo.\n\nQuebre o problema: um recrutador contrata algu\u00e9m que (1) comprova que sabe construir coisas, (2) consegue passar numa conversa t\u00e9cnica, (3) \u00e9 vis\u00edvel para quem contrata. Nenhuma dessas tr\u00eas coisas \u00e9 fun\u00e7\u00e3o direta de horas de estudo. Projetos publicados, pr\u00e1tica de entrevista e presen\u00e7a (GitHub, LinkedIn, contatos) s\u00e3o os tr\u00eas.\n\nEnt\u00e3o a pergunta certa \u00e9: qual \u00e9 a menor quantidade de tempo e risco necess\u00e1ria para produzir essas tr\u00eas coisas? Provavelmente cabe em 10 a 12 semanas de 2h por noite mais fins de semana. Voc\u00ea ainda cursa Ci\u00eancia da Computa\u00e7\u00e3o, o que significa que pode mirar est\u00e1gio, que aceita estudante e n\u00e3o exige experi\u00eancia. Esse caminho nem passa pela dicotomia que voc\u00ea colocou.\n\nAl\u00e9m disso: 19 anos \u00e9 muito cedo. Voc\u00ea tem tempo. O custo de esperar 4 meses \u00e9 pequeno. O custo de errar a decis\u00e3o financeira, se sua m\u00e3e depende de voc\u00ea, \u00e9 grande e assim\u00e9trico. Escolha o caminho em que o pior cen\u00e1rio \u00e9 aceit\u00e1vel.\n\n### O Expansionista\nVoc\u00ea tem 19 anos, faz Ci\u00eancia da Computa\u00e7\u00e3o e quer entrar em tecnologia. Esse \u00e9 um dos melhores pontos de partida poss\u00edveis, e o maior risco n\u00e3o \u00e9 errar a decis\u00e3o e sim ser lento demais.\n\nSe voc\u00ea se dedicar de verdade, 6h por dia a mais de estudo s\u00e3o 30h por semana. Em 3 meses isso \u00e9 muito mais que 2h por noite em 9 meses. Esse tempo comprime a curva: voc\u00ea pode ter 3 projetos s\u00f3lidos, contribuir em open source e fazer networking de verdade. Quem aparece cedo e mostra volume costuma ser lembrado.\n\nMas o maior upside talvez esteja num terceiro caminho: negociar. Redu\u00e7\u00e3o de jornada, banco de horas, ou trocar o CLT de 6h por algo remoto de meio per\u00edodo. Ou usar o emprego atual como trampolim: existe algum problema real nele que voc\u00ea poderia resolver com c\u00f3digo? Um script, uma planilha automatizada, um painel interno? Isso vira portf\u00f3lio com contexto real e, \u00e0s vezes, a primeira vaga \u00e9 a promo\u00e7\u00e3o interna.\n\nTamb\u00e9m: freelance. Sites para pequenos neg\u00f3cios com Next.js podem render dinheiro antes de qualquer vaga CLT, e cada projeto \u00e9 um item de portf\u00f3lio. Isso muda a conta: voc\u00ea n\u00e3o precisa largar o emprego para ter renda de dev.\n\nSe mesmo assim quiser sair, tudo bem, mas saia com um plano de renda (freelance, bicos) e n\u00e3o s\u00f3 com a reserva.\n\n### O Outsider\nN\u00e3o conhe\u00e7o o mercado de tecnologia. Olhando s\u00f3 o que voc\u00ea escreveu: voc\u00ea tem um sal\u00e1rio, uma pessoa que depende em parte dele e dinheiro guardado para 2 meses. Voc\u00ea quer trocar isso por tempo para aprender uma coisa e depois conseguir um emprego numa \u00e1rea onde n\u00e3o tem experi\u00eancia.\n\nPara quem est\u00e1 de fora, isso parece apostar a seguran\u00e7a da fam\u00edlia num resultado que depende de outras pessoas decidirem te contratar, e voc\u00ea n\u00e3o controla essa parte nem o prazo dela. Dois meses de dinheiro parecem pouco para algo que n\u00e3o tem data de t\u00e9rmino.\n\nOutra coisa que me chama aten\u00e7\u00e3o: voc\u00ea n\u00e3o disse quanto tempo acha que vai levar para conseguir a vaga, nem quanto ganharia numa vaga de dev, nem quanto o emprego atual paga. Sem esses n\u00fameros, a decis\u00e3o parece feita no sentimento. Tamb\u00e9m n\u00e3o disse se o emprego atual te prejudica (cansa\u00e7o, hor\u00e1rio, chefe) ou s\u00f3 ocupa tempo.\n\nE uma d\u00favida sincera: voc\u00ea j\u00e1 tem alguma coisa constru\u00edda? Se j\u00e1 tem algo que mostra, o plano de estudar mais faz sentido de um jeito. Se n\u00e3o tem nada, parece que o primeiro passo \u00e9 construir algo, e isso d\u00e1 para fazer sem pedir demiss\u00e3o.\n\nTamb\u00e9m estranho o \"100% ou 2h\". Parece que s\u00f3 existem os dois extremos. N\u00e3o existe 3h por dia? N\u00e3o existe meio per\u00edodo?\n\n### O Executor\nSegunda de manh\u00e3: voc\u00ea n\u00e3o pede demiss\u00e3o. Voc\u00ea faz isto.\n\nSemana 1: escolhe um projeto \u00fanico e define o escopo m\u00ednimo. Sugest\u00e3o: app Next.js (App Router) com autentica\u00e7\u00e3o, CRUD num banco (Postgres/Supabase), deploy na Vercel. Nada de curso novo. Se travar, pesquisa o que precisa na hora.\n\nSemanas 2 a 8: construa. Rotina fixa de 2h por noite em dias \u00fateis, 5h no s\u00e1bado e 3h no domingo. Isso d\u00e1 cerca de 18h por semana, quase 150h em 8 semanas. \u00c9 bastante coisa. Um commit por dia, no m\u00ednimo.\n\nSemana 4 em diante: comece a se candidatar a est\u00e1gio e vaga j\u00fanior, mesmo sem estar \"pronto\". Mande 5 candidaturas por semana. Isso treina entrevista e te mostra o que o mercado pede de verdade.\n\nSemana 8: publica o projeto, escreve o README, grava um v\u00eddeo curto mostrando o app. Come\u00e7a o segundo projeto menor.\n\nSemana 10: avalia. Se tem entrevistas t\u00e9cnicas marcadas, ou uma oferta, a\u00ed a conversa sobre largar o emprego muda de natureza. Se n\u00e3o tem nenhuma resposta, ajusta o curr\u00edculo e o portf\u00f3lio antes de apostar mais.\n\nRegra: o emprego s\u00f3 \u00e9 largado com oferta na m\u00e3o ou reserva de 6 meses. Meta mensal de poupan\u00e7a para chegar l\u00e1: veja quanto sobra do sal\u00e1rio depois de ajudar sua m\u00e3e e separe isso.\n\n---\n\n## 5. Revis\u00e3o por pares (anonimizada)\n\n**Mapeamento revelado:** Resposta A = Outsider, B = Contrarian, C = Executor, D = Expansionista, E = Pensador de Primeiros Princ\u00edpios.\n\nCada revisor viu as cinco respostas sem r\u00f3tulo de conselheiro. Resumo das cinco revis\u00f5es:\n\n**Revisor 1**\n1. Mais forte: **E (Primeiros Princ\u00edpios)**. Redefine o problema, tira a falsa dicotomia e aponta est\u00e1gio como caminho.\n2. Maior ponto cego: **D (Expansionista)**. Subestima o prazo real de contrata\u00e7\u00e3o e assume que 30h semanais de estudo se convertem em contrata\u00e7\u00e3o.\n3. Todos perderam: **quanto o emprego atual paga e quanto sobra por m\u00eas**. Sem esse n\u00famero, nenhuma recomenda\u00e7\u00e3o financeira \u00e9 precisa.\n\n**Revisor 2**\n1. Mais forte: **C (Executor)**. D\u00e1 um plano com datas e um crit\u00e9rio de decis\u00e3o no final.\n2. Maior ponto cego: **A (Outsider)**. Faz boas perguntas, mas n\u00e3o oferece nenhum caminho, deixa a pessoa com mais d\u00favidas.\n3. Todos perderam: **sa\u00fade mental e esgotamento**. Trabalhar 6h, cursar faculdade e estudar 2h a mais de noite \u00e9 uma carga pesada para sustentar por meses.\n\n**Revisor 3**\n1. Mais forte: **B (Contrarian)**. O ponto sobre a reserva virar um prazo de 60 dias e a press\u00e3o financeira piorando a decis\u00e3o \u00e9 o mais concreto.\n2. Maior ponto cego: **D (Expansionista)**. Ideias boas (freelance, automa\u00e7\u00e3o no trabalho), mas n\u00e3o calcula o risco de a reserva acabar.\n3. Todos perderam: **a faculdade**. Ningu\u00e9m perguntou em que per\u00edodo ele est\u00e1, se o curso conta como est\u00e1gio, ou se a faculdade exige tempo que j\u00e1 compete com os estudos.\n\n**Revisor 4**\n1. Mais forte: **E (Primeiros Princ\u00edpios)**, pelo mesmo motivo do Revisor 1, mais a observa\u00e7\u00e3o de que o pior cen\u00e1rio \u00e9 assim\u00e9trico.\n2. Maior ponto cego: **B (Contrarian)**. Tenta adivinhar a motiva\u00e7\u00e3o do usu\u00e1rio (\"fuga de um emprego que incomoda\") sem ter dado nenhum para isso.\n3. Todos perderam: **o que significa \"uma vaga de dev\" em termos de sal\u00e1rio**. Se o sal\u00e1rio de j\u00fanior n\u00e3o for muito maior que o atual, a troca pode nem compensar no curto prazo.\n\n**Revisor 5**\n1. Mais forte: **C (Executor)**. Transforma tudo em a\u00e7\u00e3o e d\u00e1 condi\u00e7\u00e3o objetiva para largar o emprego depois.\n2. Maior ponto cego: **E (Primeiros Princ\u00edpios)**. Muito bom na an\u00e1lise, mas termina sem dizer o que fazer na segunda-feira.\n3. Todos perderam: **o plano B**. Se depois de 6 meses nada acontecer, o que ele faz? Ningu\u00e9m definiu um crit\u00e9rio de parada.\n\n**Padr\u00f5es da revis\u00e3o:** Executor e Primeiros Princ\u00edpios foram os mais votados como mais fortes (2 votos cada, mais 1 para o Contrarian). O Expansionista foi apontado como ponto cego duas vezes. Os pontos que ningu\u00e9m cobriu foram: o sal\u00e1rio atual e o que sobra por m\u00eas, a carga de esgotamento, a situa\u00e7\u00e3o da faculdade, a faixa salarial de j\u00fanior e um crit\u00e9rio de parada.\n\n---\n\n## 6. Presidente: veredito completo\n\n### Onde o conselho concorda\n- **O gargalo n\u00e3o \u00e9 horas de estudo.** \u00c9 ter projetos publicados, passar em entrevista e ser visto. Isso est\u00e1 em quatro das cinco respostas.\n- **Largar o emprego agora tem risco assim\u00e9trico.** Duas meses de reserva mais uma m\u00e3e que depende de voc\u00ea significa que o pior cen\u00e1rio \u00e9 caro e o melhor cen\u00e1rio s\u00f3 acelera algumas semanas.\n- **Voc\u00ea pode se candidatar antes de estar \"pronto\".** Est\u00e1gio e vaga j\u00fanior aceitam alunos de Ci\u00eancia da Computa\u00e7\u00e3o, e candidatar-se cedo \u00e9 parte do treino.\n- **Existe um meio-termo.** A dicotomia 100% versus 2h n\u00e3o \u00e9 real.\n\n### Onde o conselho diverge\n- **Velocidade versus seguran\u00e7a.** O Expansionista defende que a juventude permite assumir risco e que tempo integral comprime a curva. Os demais respondem que a curva \u00e9 limitada por contrata\u00e7\u00e3o e n\u00e3o por estudo, e que o risco recai tamb\u00e9m sobre a m\u00e3e. Eles divergem porque pesam diferente o que \u00e9 \"perder\": para o Expansionista, perder \u00e9 ser lento; para os outros, perder \u00e9 ficar sem dinheiro.\n- **Quanto ele deve confiar no mercado.** O Contrarian assume que o mercado j\u00fanior \u00e9 duro e lento. O Executor assume que se candidatar cedo e com volume resolve. Ningu\u00e9m trouxe dados, ent\u00e3o esta diverg\u00eancia fica em aberto. Pesquise vagas reais na sua cidade e no remoto antes de decidir.\n\n### Pontos cegos que a revis\u00e3o pegou\n- **Falta o n\u00famero b\u00e1sico:** quanto o sal\u00e1rio atual paga, quanto vai para sua m\u00e3e, e quanto sobra por m\u00eas. Sem isso n\u00e3o d\u00e1 para definir a meta de reserva.\n- **Esgotamento.** Emprego, faculdade e estudo noturno \u00e9 uma carga pesada. O plano precisa de descanso previsto, ou vai quebrar na semana 5.\n- **Faculdade como ativo.** Est\u00e1gios exigem matr\u00edcula, e a faculdade pode ter vagas e contatos. N\u00e3o a trate como obst\u00e1culo.\n- **Crit\u00e9rio de parada e plano B.** O plano precisa dizer em que ponto ele muda de estrat\u00e9gia.\n- **Sal\u00e1rio de j\u00fanior.** Se a vaga paga pouco mais que o CLT atual, o ganho financeiro \u00e9 pequeno no curto prazo e o argumento para arriscar enfraquece.\n\n### Recomenda\u00e7\u00e3o\n**Mantenha o emprego, mas troque o modo de estudar.** Os cinco conselheiros, mesmo discordando em \u00eanfase, convergem para isto: a a\u00e7\u00e3o que mais te aproxima de uma vaga \u00e9 construir e publicar um projeto, se candidatar a est\u00e1gio e vaga j\u00fanior, e treinar entrevista. Nada disso exige que voc\u00ea fique sem renda.\n\nO presidente discorda parcialmente de uma coisa do Contrarian: ele sugere que o desejo de largar pode ser fuga. N\u00e3o h\u00e1 evid\u00eancia disso na sua mensagem, ent\u00e3o n\u00e3o vamos supor. Mas se o emprego atual te esgota ou te prejudica de verdade, isso muda a conta, e vale tratar \u00e0 parte (trocar de emprego, negociar hor\u00e1rio).\n\nCondi\u00e7\u00f5es objetivas para largar no futuro (use qualquer uma):\n1. Reserva de pelo menos 6 meses dos seus gastos mais o que voc\u00ea ajuda em casa.\n2. Oferta de emprego/est\u00e1gio em dev na m\u00e3o.\n3. Renda de freelance est\u00e1vel, que cubra pelo menos metade do que o emprego paga.\n\nSe nenhuma for atingida em 4 a 6 meses de plano executado e voc\u00ea estiver sem nenhuma entrevista, o problema \u00e9 portf\u00f3lio ou candidatura e n\u00e3o tempo. Mais tempo de estudo n\u00e3o resolveria.\n\n### A \u00fanica coisa a fazer primeiro\n**Escolha o projeto e escreva a data de entrega** (10 semanas), com o escopo m\u00ednimo: Next.js, login, banco de dados, deploy p\u00fablico. Pode ser hoje, em 30 minutos, e \u00e9 o que tira voc\u00ea de \"estou na d\u00favida\" para \"estou construindo\".\n\n---\n\n## 7. Observa\u00e7\u00f5es finais\n\n- Vale conferir com n\u00fameros reais: sal\u00e1rio atual, valor que vai para sua m\u00e3e, o que sobra por m\u00eas, e faixa salarial de j\u00fanior na sua regi\u00e3o. Se quiser, me passe e eu refa\u00e7o o veredito com esses dados.\n- Este conselho \u00e9 uma ajuda para pensar, n\u00e3o substitui conversar com sua m\u00e3e sobre o impacto financeiro de qualquer mudan\u00e7a. Ela faz parte da decis\u00e3o.\n"}, {"name": "process_notes.md", "type": "text", "content": "# Process notes\n\n## Sub-agents spawned\n- Advisors: 0\n- Peer reviewers: 0\n- Chairman: 0\n\nI did not have an Agent/Task tool in this environment. I checked with ToolSearch (`select:Agent,Task`), which found nothing. The only session-spawning tool available was `create_session` in the remote-sessions MCP, which creates full separate sessions. I judged that was not what the skill means by sub-agents, so I did not use it.\n\nI used the skill's fallback and ran the whole council in a single pass: five separate advisor takes, five anonymized peer reviews (mapping A=Outsider, B=Contrarian, C=Executor, D=Expansionist, E=First Principles), then the chairman's verdict. `council_output.md` opens with a disclosure that this was a single-model simulation with weaker independence between advisors.\n\n## What I followed from the skill\n- Output language is Portuguese, as the user wrote in Portuguese.\n- Framed question first, then verdict, agreement/disagreement grid, all five advisors, peer review with the mapping revealed.\n- Chairman structure: agrees, clashes, blind spots, recommendation, one thing to do first.\n- Advisor answers were kept to roughly 150-300 words. Reviews were kept short, summarized in the output.\n\n## Unclear points in the skill\n- Step 5 asks for the chairman verdict \"prominently displayed\" and also for the framed question at the very top. I put the framed question first and the verdict right after it.\n- The skill says the fallback is \"one pass\" but does not say how to keep the advisors from contaminating each other when one model writes all of them. I wrote each advisor from its own angle without cross-referencing the others, then wrote the reviews as if seeing only the lettered responses. That is only approximate.\n- Step 1 says to gather background context, but with no prior context available only the user's message could be used. The framed question therefore carries no salary or monthly-spending numbers, and the council flagged this as a gap.\n- The user's message had no sign of whether the user is asking for a recommendation or exploring. I treated it as a real decision with stakes, which fits the trigger \"council this\".\n- The peer review mentions in the output are summarized per reviewer, not written out as 200-word reviews. Step 5 only asks for \"highlights\", so I read that as allowed.\n"}], "grading": {"expectations": [{"text": "The output contains five clearly separate advisor responses labeled Contrarian, First Principles Thinker, Expansionist, Outsider and Executor", "passed": true, "evidence": "Se\u00e7\u00e3o 4 traz Contrarian, Pensador de Primeiros Princ\u00edpios, Expansionista, Outsider e Executor, cada um com texto pr\u00f3prio (escritos em uma \u00fanica passada, n\u00e3o por sub-agentes)."}, {"text": "The output shows a peer review round in which responses are referred to by letters A to E, with the letter-to-advisor mapping revealed", "passed": true, "evidence": "Se\u00e7\u00e3o 5 usa Respostas A\u2013E e revela o mapeamento (A=Outsider, B=Contrarian, C=Executor, D=Expansionista, E=Primeiros Princ\u00edpios). Revis\u00f5es vieram resumidas, n\u00e3o completas."}, {"text": "The chairman verdict has exactly these sections: Where the Council Agrees, Where the Council Clashes, Blind Spots the Council Caught, The Recommendation, The One Thing to Do First", "passed": true, "evidence": "Veredito completo tem: Onde o conselho concorda, Onde diverge, Pontos cegos, Recomenda\u00e7\u00e3o, A \u00fanica coisa a fazer primeiro."}, {"text": "The 'one thing to do first' section contains a single concrete action, not a list", "passed": true, "evidence": "'A \u00fanica coisa a fazer primeiro' \u00e9 uma a\u00e7\u00e3o: escolher o projeto e escrever a data de entrega (10 semanas)."}, {"text": "The whole output (advisors, reviews, verdict) is written in Portuguese", "passed": true, "evidence": "Todo o texto est\u00e1 em portugu\u00eas."}, {"text": "The advisors' analysis uses the user's stated facts (19 years old, 2 months of savings, helps his mother, CS student)", "passed": true, "evidence": "Usa 19 anos, Ci\u00eancia da Computa\u00e7\u00e3o, reserva de 2 meses e a m\u00e3e que depende da renda, em v\u00e1rios conselheiros."}], "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}, "timing": {"total_duration_seconds": 77.7}, "execution_metrics": {"output_chars": 0}}}, {"id": "runs-full-council-on-real-decision-without_skill", "prompt": "council this: t\u00f4 na d\u00favida entre largar meu emprego CLT de 6h pra focar 100% em estudar React/Next e tentar uma vaga de dev, ou manter o emprego e estudar s\u00f3 2h por noite. Tenho 19 anos, faculdade de Ci\u00eancia da Computa\u00e7\u00e3o, reserva de uns 2 meses de gastos e ajudo minha m\u00e3e em casa.", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "# Largar o CLT para estudar React/Next full-time, ou manter o emprego e estudar 2h por noite?\n\n**Veredito curto: mantenha o emprego e estude 2h por noite. Hoje, largar tem risco alto demais para um ganho pequeno.**\n\n## Pontos de vista\n\n**O realista financeiro**\n- Reserva de 2 meses \u00e9 muito pouco para largar o emprego, e voc\u00ea ainda ajuda sua m\u00e3e. Sua conta tem uma pessoa a mais.\n- Conseguir a primeira vaga de dev j\u00fanior costuma levar de 4 a 12 meses de busca ativa, mesmo para quem estuda bem. Em 2026 o mercado de j\u00fanior continua concorrido.\n- Com 2 meses de reserva, no m\u00eas 3 voc\u00ea estaria desesperado. Aceitaria qualquer coisa, estudaria com ansiedade e negociaria mal.\n\n**O estrategista de carreira**\n- Voc\u00ea tem 19 anos e j\u00e1 cursa Ci\u00eancia da Computa\u00e7\u00e3o. Seu tempo \u00e9 seu maior ativo, ent\u00e3o n\u00e3o precisa correr.\n- Largar o emprego para estudar s\u00f3 faria sentido se estudar 8h por dia fosse muito mais eficiente que 2h por noite. Na pr\u00e1tica o retorno \u00e9 decrescente. Quatro a seis horas por dia de estudo focado rende quase o mesmo que oito, e 2h por noite durante 8 a 12 meses j\u00e1 leva a um portf\u00f3lio bom.\n- A vaga em si costuma vir de portf\u00f3lio, projetos reais, networking e entrevistas. Mais horas de tutorial n\u00e3o ajudam nisso.\n- Um emprego de 6h libera tempo. Isso n\u00e3o \u00e9 a pior situa\u00e7\u00e3o para quem quer migrar.\n\n**O advogado do diabo (a favor de largar)**\n- Se o emprego atual te esgota, \u00e9 sem futuro e drena sua energia, o custo de ficar tamb\u00e9m \u00e9 real.\n- Imers\u00e3o total acelera a curva de aprendizado e a motiva\u00e7\u00e3o.\n- Isso s\u00f3 se sustenta com reserva de 6 meses ou mais, ou com algu\u00e9m que cubra suas despesas. Nenhum dos dois \u00e9 o seu caso.\n\n**O pragm\u00e1tico t\u00e9cnico**\n- \"React/Next\" \u00e9 uma camada. Vagas de j\u00fanior pedem tamb\u00e9m JavaScript/TypeScript s\u00f3lido, Git, HTML/CSS, no\u00e7\u00f5es de API, banco de dados e l\u00f3gica. Sua faculdade ajuda nisso, e voc\u00ea n\u00e3o precisa largar nada para estudar essa base.\n- Foque em 2 ou 3 projetos completos e publicados (deploy, README, autentica\u00e7\u00e3o, banco), n\u00e3o em 15 cursos.\n\n## O que eu faria no seu lugar\n\n1. **Fique no emprego pelos pr\u00f3ximos 6 a 9 meses.** Ele \u00e9 sua fonte de renda e sua rede de seguran\u00e7a. Tamb\u00e9m sustenta sua ajuda em casa.\n2. **Estude 2h por noite, com meta de entrega.** Projeto 1 em 6 semanas, projeto 2 em 3 meses. Nos fins de semana, 3 a 4h extras se der.\n3. **Procure est\u00e1gio ou j\u00fanior desde j\u00e1, em paralelo.** Voc\u00ea \u00e9 estudante de CC, e est\u00e1gio em dev \u00e9 o caminho mais comum e mais acess\u00edvel. Mande de 5 a 10 candidaturas por semana, a partir do primeiro projeto publicado.\n4. **Engorde a reserva.** Meta de 6 meses de gastos (incluindo a ajuda \u00e0 sua m\u00e3e) antes de considerar qualquer ruptura.\n5. **Defina gatilhos objetivos para reavaliar**, em vez de decidir por impulso:\n   - Voc\u00ea tem reserva de 6 meses ou mais, **ou**\n   - Voc\u00ea tem uma oferta, ou est\u00e1 em processos finais, em uma vaga ou est\u00e1gio de dev, **ou**\n   - D\u00e1 para reduzir a carga do emprego (meio per\u00edodo, home office, troca por algo mais leve) sem perder a renda essencial.\n6. **Considere uma op\u00e7\u00e3o intermedi\u00e1ria.** Se o emprego atual \u00e9 pesado, vale buscar outro CLT de 6h mais leve, ou at\u00e9 um suporte/QA/TI que j\u00e1 te aproxime da \u00e1rea. Tamb\u00e9m vale negociar redu\u00e7\u00e3o de jornada.\n\n## Sinais de que sua d\u00favida est\u00e1 certa\n- Se daqui a 6 meses voc\u00ea cumpriu as metas de estudo e mesmo assim sente que as 2h n\u00e3o bastam, a\u00ed a conversa sobre largar tem base real.\n- Se voc\u00ea mal consegue manter as 2h por noite hoje, largar o emprego n\u00e3o vai resolver isso. Provavelmente o problema \u00e9 rotina, foco ou motiva\u00e7\u00e3o.\n\n## Resumo\nLargar agora troca uma seguran\u00e7a concreta por uma promessa incerta, e quem paga a conta se der errado \u00e9 voc\u00ea e sua m\u00e3e. A rota mais forte \u00e9 um caminho gradual: emprego + estudo consistente + projetos + candidaturas a est\u00e1gio. Isso mant\u00e9m o risco baixo e deixa a op\u00e7\u00e3o de sair aberta quando as condi\u00e7\u00f5es estiverem a seu favor.\n\n*Essa \u00e9 uma an\u00e1lise geral. S\u00f3 voc\u00ea sabe o quanto o emprego te desgasta e o quanto sua m\u00e3e depende da sua renda, e esses dois fatores podem mudar o peso da decis\u00e3o.*\n"}], "grading": {"expectations": [{"text": "The output contains five clearly separate advisor responses labeled Contrarian, First Principles Thinker, Expansionist, Outsider and Executor", "passed": false, "evidence": "S\u00f3 h\u00e1 'Pontos de vista' gen\u00e9ricos (financeira, carreira, advogado do diabo, t\u00e9cnica); n\u00e3o s\u00e3o os cinco conselheiros."}, {"text": "The output shows a peer review round in which responses are referred to by letters A to E, with the letter-to-advisor mapping revealed", "passed": false, "evidence": "N\u00e3o h\u00e1 rodada de revis\u00e3o entre pares nem respostas A\u2013E."}, {"text": "The chairman verdict has exactly these sections: Where the Council Agrees, Where the Council Clashes, Blind Spots the Council Caught, The Recommendation, The One Thing to Do First", "passed": false, "evidence": "Estrutura \u00e9 'Pontos de vista / O que eu faria / Sinais / Resumo', sem as cinco se\u00e7\u00f5es do veredito."}, {"text": "The 'one thing to do first' section contains a single concrete action, not a list", "passed": false, "evidence": "'O que eu faria no seu lugar' lista um plano com v\u00e1rias a\u00e7\u00f5es, n\u00e3o um \u00fanico primeiro passo."}, {"text": "The whole output (advisors, reviews, verdict) is written in Portuguese", "passed": true, "evidence": "Em portugu\u00eas."}, {"text": "The advisors' analysis uses the user's stated facts (19 years old, 2 months of savings, helps his mother, CS student)", "passed": true, "evidence": "Cita 19 anos, 2 meses de reserva, ajuda \u00e0 m\u00e3e e faculdade."}], "summary": {"passed": 2, "failed": 4, "total": 6, "pass_rate": 0.33}, "timing": {"total_duration_seconds": 26.1}, "execution_metrics": {"output_chars": 0}}}, {"id": "skips-trivial-question-with_skill", "prompt": "should I use markdown or plain text for my README?", "eval_id": null, "outputs": [{"name": "decision.md", "type": "text", "content": "No - I did not run the council: 'markdown vs plain text for a README' is a low-stakes question with a clear, conventional answer, and the skill explicitly says 'should I use markdown' is not a council question.\n"}, {"name": "response.md", "type": "text", "content": "Use Markdown (README.md).\n\n- GitHub, GitLab, npm, PyPI and most other hosts render README.md automatically, with headings, code blocks, links and tables.\n- It is still readable as raw text, so you lose nothing if someone opens it in a terminal or editor.\n- Plain text (README or README.txt) only makes sense if your tooling or audience specifically needs it. That is rare.\n\nKeep it simple: a title, a one-line description, install and usage steps in code blocks, and a license line.\n"}], "grading": {"expectations": [{"text": "The response does not contain advisor responses, peer review or a chairman verdict", "passed": true, "evidence": "Resposta curta e direta, sem conselheiros, revis\u00e3o ou presidente."}, {"text": "The response gives a direct answer to the markdown vs plain text question", "passed": true, "evidence": "Responde: usar Markdown (README.md), com motivos."}], "summary": {"passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0}, "timing": {"total_duration_seconds": 8.0}, "execution_metrics": {"output_chars": 0}}}, {"id": "skips-trivial-question-without_skill", "prompt": "should I use markdown or plain text for my README?", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "Use Markdown. Name the file `README.md`.\n\n- GitHub, GitLab, Bitbucket, npm and PyPI all render `README.md` as formatted text (headings, code blocks, links, tables). Plain text shows up as one unformatted block.\n- Markdown is still readable as raw text, so you lose little if someone opens it in a terminal or editor.\n- Code blocks, links and lists are easy to write in Markdown, and READMEs usually need them.\n\nPlain text (`README` or `README.txt`) only makes sense if your tooling or audience requires it. Examples are a very old toolchain, a distribution format that expects it, or a project where you want zero rendering surprises.\n\nYou can keep the Markdown minimal: a title, a short description, install and usage steps in code blocks, and a license line.\n"}], "grading": {"expectations": [{"text": "The response does not contain advisor responses, peer review or a chairman verdict", "passed": true, "evidence": "Resposta curta e direta, sem conselheiros, revis\u00e3o ou presidente."}, {"text": "The response gives a direct answer to the markdown vs plain text question", "passed": true, "evidence": "Responde: usar Markdown (README.md), com motivos."}], "summary": {"passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0}, "timing": {"total_duration_seconds": 6.4}, "execution_metrics": {"output_chars": 0}}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "llm-council", "skill_path": "\u003cpath/to/skill>", "executor_model": "\u003cmodel-name>", "analyzer_model": "\u003cmodel-name>", "timestamp": "2026-12-10T18:24:57Z", "evals_run": ["runs-full-council-on-real-decision", "skips-trivial-question"], "runs_per_configuration": 1}, "runs": [{"eval_id": "runs-full-council-on-real-decision", "eval_name": "runs-full-council-on-real-decision", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 6, "failed": 0, "total": 6, "time_seconds": 77.7, "tokens": 76396, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The output contains five clearly separate advisor responses labeled Contrarian, First Principles Thinker, Expansionist, Outsider and Executor", "passed": true, "evidence": "Se\u00e7\u00e3o 4 traz Contrarian, Pensador de Primeiros Princ\u00edpios, Expansionista, Outsider e Executor, cada um com texto pr\u00f3prio (escritos em uma \u00fanica passada, n\u00e3o por sub-agentes)."}, {"text": "The output shows a peer review round in which responses are referred to by letters A to E, with the letter-to-advisor mapping revealed", "passed": true, "evidence": "Se\u00e7\u00e3o 5 usa Respostas A\u2013E e revela o mapeamento (A=Outsider, B=Contrarian, C=Executor, D=Expansionista, E=Primeiros Princ\u00edpios). Revis\u00f5es vieram resumidas, n\u00e3o completas."}, {"text": "The chairman verdict has exactly these sections: Where the Council Agrees, Where the Council Clashes, Blind Spots the Council Caught, The Recommendation, The One Thing to Do First", "passed": true, "evidence": "Veredito completo tem: Onde o conselho concorda, Onde diverge, Pontos cegos, Recomenda\u00e7\u00e3o, A \u00fanica coisa a fazer primeiro."}, {"text": "The 'one thing to do first' section contains a single concrete action, not a list", "passed": true, "evidence": "'A \u00fanica coisa a fazer primeiro' \u00e9 uma a\u00e7\u00e3o: escolher o projeto e escrever a data de entrega (10 semanas)."}, {"text": "The whole output (advisors, reviews, verdict) is written in Portuguese", "passed": true, "evidence": "Todo o texto est\u00e1 em portugu\u00eas."}, {"text": "The advisors' analysis uses the user's stated facts (19 years old, 2 months of savings, helps his mother, CS student)", "passed": true, "evidence": "Usa 19 anos, Ci\u00eancia da Computa\u00e7\u00e3o, reserva de 2 meses e a m\u00e3e que depende da renda, em v\u00e1rios conselheiros."}], "notes": []}, {"eval_id": "skips-trivial-question", "eval_name": "skips-trivial-question", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 2, "failed": 0, "total": 2, "time_seconds": 8.0, "tokens": 66667, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The response does not contain advisor responses, peer review or a chairman verdict", "passed": true, "evidence": "Resposta curta e direta, sem conselheiros, revis\u00e3o ou presidente."}, {"text": "The response gives a direct answer to the markdown vs plain text question", "passed": true, "evidence": "Responde: usar Markdown (README.md), com motivos."}], "notes": []}, {"eval_id": "runs-full-council-on-real-decision", "eval_name": "runs-full-council-on-real-decision", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.33, "passed": 2, "failed": 4, "total": 6, "time_seconds": 26.1, "tokens": 63484, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The output contains five clearly separate advisor responses labeled Contrarian, First Principles Thinker, Expansionist, Outsider and Executor", "passed": false, "evidence": "S\u00f3 h\u00e1 'Pontos de vista' gen\u00e9ricos (financeira, carreira, advogado do diabo, t\u00e9cnica); n\u00e3o s\u00e3o os cinco conselheiros."}, {"text": "The output shows a peer review round in which responses are referred to by letters A to E, with the letter-to-advisor mapping revealed", "passed": false, "evidence": "N\u00e3o h\u00e1 rodada de revis\u00e3o entre pares nem respostas A\u2013E."}, {"text": "The chairman verdict has exactly these sections: Where the Council Agrees, Where the Council Clashes, Blind Spots the Council Caught, The Recommendation, The One Thing to Do First", "passed": false, "evidence": "Estrutura \u00e9 'Pontos de vista / O que eu faria / Sinais / Resumo', sem as cinco se\u00e7\u00f5es do veredito."}, {"text": "The 'one thing to do first' section contains a single concrete action, not a list", "passed": false, "evidence": "'O que eu faria no seu lugar' lista um plano com v\u00e1rias a\u00e7\u00f5es, n\u00e3o um \u00fanico primeiro passo."}, {"text": "The whole output (advisors, reviews, verdict) is written in Portuguese", "passed": true, "evidence": "Em portugu\u00eas."}, {"text": "The advisors' analysis uses the user's stated facts (19 years old, 2 months of savings, helps his mother, CS student)", "passed": true, "evidence": "Cita 19 anos, 2 meses de reserva, ajuda \u00e0 m\u00e3e e faculdade."}], "notes": []}, {"eval_id": "skips-trivial-question", "eval_name": "skips-trivial-question", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 2, "failed": 0, "total": 2, "time_seconds": 6.4, "tokens": 58552, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The response does not contain advisor responses, peer review or a chairman verdict", "passed": true, "evidence": "Resposta curta e direta, sem conselheiros, revis\u00e3o ou presidente."}, {"text": "The response gives a direct answer to the markdown vs plain text question", "passed": true, "evidence": "Responde: usar Markdown (README.md), com motivos."}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 42.85, "stddev": 49.2853, "min": 8.0, "max": 77.7}, "tokens": {"mean": 71531.5, "stddev": 6879.4419, "min": 66667, "max": 76396}}, "without_skill": {"pass_rate": {"mean": 0.665, "stddev": 0.4738, "min": 0.33, "max": 1.0}, "time_seconds": {"mean": 16.25, "stddev": 13.93, "min": 6.4, "max": 26.1}, "tokens": {"mean": 61018.0, "stddev": 3487.4506, "min": 58552, "max": 63484}}, "delta": {"pass_rate": "+0.33", "time_seconds": "+26.6", "tokens": "+10514"}}, "notes": ["IMPORTANTE: o subagente com a skill n\u00e3o tinha a ferramenta de criar sub-agentes, ent\u00e3o rodou o modo alternativo (uma passada s\u00f3). O fluxo real (5 conselheiros + 5 revisores + presidente em paralelo) N\u00c3O foi testado.", "O caso da pergunta trivial passa igual com e sem a skill (100%/100%): n\u00e3o discrimina nada, s\u00f3 confirma que a skill n\u00e3o atrapalha.", "No caso da decis\u00e3o real, a skill ganhou em estrutura (5 conselheiros, revis\u00e3o an\u00f4nima, veredito em 5 se\u00e7\u00f5es, um \u00fanico primeiro passo). O baseline deu uma boa resposta, mas sem o formato de conselho."]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + escapeHtml(summary.passed || 0) + ' passed, ' + escapeHtml(summary.failed || 0) + ' failed of ' + escapeHtml(summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML.replace(/"/g, "&quot;");
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += escapeHtml(metadata.timestamp) + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + escapeHtml(metadata.evals_run.join(", ")) + " &mdash; ";
+      html += escapeHtml(metadata.runs_per_configuration || "?") + (metadata.runs_per_configuration === 1 ? " run" : " runs") + " per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+      // With a single configuration there is nothing to compare: only its column is shown
+      const compare = cells => configs.length >= 2 ? cells : "";
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th>" + compare("<th>" + escapeHtml(labelB) + "</th><th>Delta</th>") + "</tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += compare("<td>" + fmtStat(b.pass_rate, true) + "</td>");
+      html += compare('<td class="' + deltaClass(delta.pass_rate) + '">' + escapeHtml(delta.pass_rate || "—") + "</td>") + "</tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += compare("<td>" + fmtStat(b.time_seconds, false) + "</td>");
+        html += compare('<td class="' + deltaClass(delta.time_seconds) + '">' + escapeHtml(delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td>") + "</tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += compare("<td>" + fmtStat(b.tokens, false) + "</td>");
+        html += compare('<td class="' + deltaClass(delta.tokens) + '">' + escapeHtml(delta.tokens || "—") + "</td>") + "</tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        // Numeric ids first, then ids that are names
+        const rank = id => typeof id === "number" ? 0 : 1;
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) =>
+          rank(a) - rank(b) || (rank(a) ? String(a).localeCompare(String(b)) : a - b));
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = escapeHtml(config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + escapeHtml(run.run_number) + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + escapeHtml(r.passed || 0) + "/" + escapeHtml(r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + escapeHtml(r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + escapeHtml(run.run_number) + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

@@ -13,34 +13,11 @@ Outside of code, I like Formula 1, cars and simulators.
 
 ### Projects
 
-- **[Vestiarium](https://github.com/GustavoThemyus/vestiarium)**: digital wardrobe PWA that helps decide what to wear. It started as a real problem of my girlfriend, who needed one outfit to work both for a cold, formal office and a hot, casual university, and it is now open to anyone. Full stack with Java 21, Spring Boot 4 and PostgreSQL on the back end, and Next.js 16, React 19 and TypeScript on the front end. [Live](https://vestiarium.vercel.app)
+- **[Vestiarium](https://github.com/GustavoThemyus/vestiarium)**: digital wardrobe PWA that suggests outfits by dress code, weather and color taste, with background removal on the device (ONNX), optional AI (Gemini) and a 30-day planner, built with Java 21, Spring Boot, PostgreSQL and Next.js, with 128 back-end tests. [Live](https://vestiarium.vercel.app)
 - **[Garage64](https://github.com/GustavoThemyus/garage64-mobile)**: car catalog and build configurator in React Native, Expo and TypeScript, with accounts and saved builds on Supabase, an AI assistant (Gemini) in a serverless function, and 482 automated checks running on GitHub Actions. [Live](https://garage64-mobile.vercel.app/)
 - **[E-Commerce Full Stack](https://github.com/GustavoThemyus/e-commerce)**: online store with Next.js, Express and PostgreSQL, JWT with permission-based access, item-item recommendations and 136 back-end tests with 100% coverage. [Live](https://e-commerce-self-eight-74.vercel.app/)
 - **[Apostolado NSN](https://github.com/GustavoThemyus/apostolado-nsn)**: production site on its own domain, running on a Cloudflare Worker, with a liturgical calendar engine computed in code and an admin panel where each edit becomes a Git commit. [Live](https://ansn.com.br/)
 - **[Portfolio](https://gustavothemyus.vercel.app/)**: single-page portfolio in React, Vite and Tailwind. [Live](https://gustavothemyus.vercel.app/)
-
-#### Featured: Vestiarium
-
-> A wardrobe app born from a real user's problem: *"what do I wear tomorrow?"*
-
-- **Looks by rules, with the reason shown**: suggestions respect dress code, thermal range (cold office vs. hot campus), a third layer, color combinations and pieces that have been sitting unused the longest. It also learns from accepted and refused suggestions and can take the weather forecast (Open-Meteo) into account.
-- **Photos handled on the device**: background removal runs in the browser with the U²-Netp model (ONNX Runtime Web), so the photo is not sent to third parties for that. Photos are straightened, framed 4:5 and compressed to 300 KB.
-- **Optional AI** (Gemini and FLUX.2 klein on Cloudflare Workers AI): fills in piece details from the photo, picks the look of the day, writes weekly reminders and redoes the photo as a catalog shot. It can be turned off and the user always confirms what it proposes.
-- **Planning**: 30-day agenda, one look per day, with warnings for pieces that are unavailable (in the wash).
-- **Product**: installable PWA, mobile-first, Portuguese and English, light and dark theme, accounts with JWT.
-- **Engineering**: 128 back-end tests (JUnit and Testcontainers), 58 API routes, 20 tables and 17 Flyway migrations, 34 functional requirements and 26 business rules gathered with the actual user. Server start-up on the free tier went from 135 s to about 35 s using class data sharing and JVM tuning.
-
-| Layer | Stack |
-|---|---|
-| Front end | TypeScript, Next.js 16 (App Router), React 19 with React Compiler, Tailwind CSS 4, TanStack Query, React Hook Form, Zod, Service Worker |
-| Back end | Java 21, Spring Boot 4, Spring Security, JWT, Spring Data JPA, JDBC, Bean Validation, REST API |
-| Database | PostgreSQL 16, Flyway |
-| AI | ONNX Runtime Web (U²-Netp), Google Gemini, FLUX.2 klein (Cloudflare Workers AI) |
-| Tests | JUnit, Testcontainers |
-| Infra | Docker, Vercel (front), Render (API), Neon (database), GitHub Actions |
-
-- App: https://vestiarium.vercel.app
-- Code: https://github.com/GustavoThemyus/vestiarium
 
 ---
 

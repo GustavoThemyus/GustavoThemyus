@@ -1,23 +1,68 @@
-# Gustavo Themyus
+# Gustavo Themyus Freitas Lima
 
-### Full-stack developer, João Pessoa, Brazil
+### Junior Developer — Java · Spring Boot · React · Next.js · Node.js · TypeScript
 
-I build complete applications, from the database and the API to the interface and the deploy. I work with React, Next.js, React Native, TypeScript, Node.js, Java and Spring Boot on top of PostgreSQL, with automated tests and continuous deployment, and I am looking for my first role as a junior developer (web or mobile).
-
-Outside of code, I like Formula 1, cars and simulators.
+João Pessoa, Brazil
 
 - Portfolio: https://gustavothemyus.vercel.app/
 - Resume (PDF): https://gustavothemyus.vercel.app/CV-GustavoThemyus.pdf
+- LinkedIn: https://www.linkedin.com/in/gustavothemyus/
+- Email: gustavothemyusflima@gmail.com
+
+---
+
+### Summary
+
+Third-year Computer Science student with professional experience in technical support. I build web and mobile applications in Java, Spring Boot, JavaScript and TypeScript using React, Next.js, React Native, Node.js and PostgreSQL, with public, version-controlled projects on GitHub, including a full-stack application with a Java and Spring Boot back end, a production site with continuous delivery and an app with an AI assistant.
+
+Looking to work as a junior developer in web or mobile.
+
+Outside of code, I like Formula 1, cars and simulators.
+
+---
+
+### Experience
+
+**Technical Support Intern** · Tely, João Pessoa, Brazil · Mar 2026 – Nov 2026
+
+- Handled an average of 30 support tickets per day on authentication, connectivity, ONT/ONU, routers, PON and IP addressing.
+- Resolved 90% of tickets at first level without escalation, analyzing optical signal and reconfiguring equipment.
 
 ---
 
 ### Projects
 
-- **[Vestiarium](https://github.com/GustavoThemyus/vestiarium)**: digital wardrobe PWA that suggests outfits by dress code, weather and color taste, with background removal on the device (ONNX), optional AI (Gemini) and a 30-day planner, built with Java 21, Spring Boot, PostgreSQL and Next.js, with 128 back-end tests. [Live](https://vestiarium.vercel.app)
-- **[Garage64](https://github.com/GustavoThemyus/garage64-mobile)**: car catalog and build configurator in React Native, Expo and TypeScript, with accounts and saved builds on Supabase, an AI assistant (Gemini) in a serverless function, and 482 automated checks running on GitHub Actions. [Live](https://garage64-mobile.vercel.app/)
-- **[E-Commerce Full Stack](https://github.com/GustavoThemyus/e-commerce)**: online store with Next.js, Express and PostgreSQL, JWT with permission-based access, item-item recommendations and 136 back-end tests with 100% coverage. [Live](https://e-commerce-self-eight-74.vercel.app/)
-- **[Apostolado NSN](https://github.com/GustavoThemyus/apostolado-nsn)**: production site on its own domain, running on a Cloudflare Worker, with a liturgical calendar engine computed in code and an admin panel where each edit becomes a Git commit. [Live](https://ansn.com.br/)
-- **[Portfolio](https://gustavothemyus.vercel.app/)**: single-page portfolio in React, Vite and Tailwind. [Live](https://gustavothemyus.vercel.app/)
+#### [Vestiarium — Digital Wardrobe (PWA)](https://github.com/GustavoThemyus/vestiarium) · [Live](https://vestiarium.vercel.app)
+
+- Full-stack application (Java 21, Spring Boot, PostgreSQL, Next.js, TypeScript) built from a real user's problem, from requirements gathering (34 functional requirements and 26 business rules) to deployment.
+- Outfit-suggestion engine based on dress code, climate and color rules, with a 58-route REST API, Spring Security with JWT, 17 Flyway migrations and 128 automated back-end tests (JUnit and Testcontainers).
+- AI on the device (ONNX Runtime Web) and in the cloud (Gemini, Cloudflare Workers AI) for cutout, registration and suggestions.
+- Deployed on Vercel, Render and Neon (Docker, GitHub Actions), cutting server startup from 135 s to about 35 s.
+
+#### [Apostolado NSN — Liturgical Guide in Production](https://github.com/GustavoThemyus/apostolado-nsn) · [Live](https://ansn.com.br/)
+
+- Website of Apostolado Nossa Senhora das Neves, built and maintained in production with React, Vite and TypeScript, on its own domain and on a Cloudflare Worker, with automatic deployment on every push to the main branch.
+- The 1962 liturgical calendar implemented as a computation engine rather than a lookup table: Easter computus, feast precedence and transfer rules, with seven test suites verifying fourteen years of calendar output.
+- Admin panel behind Cloudflare Access, saving each text as a commit, with no database.
+
+#### [Full-Stack E-Commerce Application](https://github.com/GustavoThemyus/e-commerce) · [Live](https://e-commerce-self-eight-74.vercel.app/)
+
+- Online store in Next.js and Express with cart and checkout on PostgreSQL, live on Vercel, Render and Supabase.
+- Back end organized into modules per bounded context, in domain, application and infrastructure layers, with a REST API.
+- JWT, bcrypt and permission-based RBAC (customer and admin), with routes checking permissions.
+- Item-item collaborative filtering recommendations (cosine similarity), falling back to top-rated products without history.
+- 136 back-end tests (100% line, branch and function coverage) and 5 front-end tests, validated with deliberate defects.
+- Production-ready: audited Git, prices recalculated on the server, restricted CORS, rate limiting, helmet and RLS.
+
+#### [Garage64 — Car Configurator with AI](https://github.com/GustavoThemyus/garage64-mobile) · [Live](https://garage64-mobile.vercel.app/)
+
+- Car configurator in React Native, Expo and TypeScript, with accounts and builds on Supabase and 109 commits.
+- Gemini AI assistant in a serverless function: server-side key, mandatory login and daily per-user quota.
+- 482 automated checks (calculation, data, accounts and assistant), run on GitHub Actions on every push.
+
+#### [Portfolio](https://gustavothemyus.vercel.app/)
+
+- Single-page portfolio in React, Vite and Tailwind.
 
 ---
 
@@ -67,6 +112,25 @@ Outside of code, I like Formula 1, cars and simulators.
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
+#### 🔹 Support and Networking
+
+Troubleshooting · TCP/IP · fiber optics (GPON/FTTH) · ONT/ONU and routers
+
+---
+
+### Education
+
+**Bachelor of Science in Computer Science** · Centro Universitário de João Pessoa (UNIPÊ), João Pessoa, Brazil · 2024 – 2027 (expected)
+
+**Self-Directed Study in Web and Mobile Development** · Aug 2025 – Mar 2026
+
+- Full-time study of JavaScript and TypeScript, applied to the Full-Stack E-Commerce Application and Garage64, with public history on GitHub.
+
+### Languages
+
+- Portuguese: Native
+- English: Intermediate (B1), technical reading of documentation and code
+
 ---
 
 ### Status
@@ -78,13 +142,3 @@ Outside of code, I like Formula 1, cars and simulators.
 </p>
 
 5 projects live · 482 automated checks in Garage64 · 136 back-end tests with 100% coverage in the E-Commerce · 128 back-end tests in Vestiarium
-
----
-
-### Contact
-
-- LinkedIn: https://www.linkedin.com/in/gustavothemyus/
-- Email: gustavothemyusflima@gmail.com
-- Portfolio: https://gustavothemyus.vercel.app/
-
-Computer Science student at UNIPÊ (expected 2027).
